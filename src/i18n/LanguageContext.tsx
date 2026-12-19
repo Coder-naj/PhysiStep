@@ -37,6 +37,10 @@ export const LanguageProvider: React.FC<{ children: ReactNode }> = ({ children }
     }
   };
 
+  useEffect(() => {
+    document.documentElement.lang = language;
+  }, [language]);
+
   const isBangla = language === 'bn';
   const t = TRANSLATIONS[language] || TRANSLATIONS.en;
 

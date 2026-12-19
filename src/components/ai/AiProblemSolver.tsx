@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { GravityConstant, PhysicsSolution, PresetProblem } from '../../types';
 import { PRESET_PROBLEMS } from '../../utils/physicsExamples';
 import { SolutionDisplay } from '../SolutionDisplay';
@@ -8,6 +8,9 @@ import { EnergyBarSim } from '../simulators/EnergyBarSim';
 import { useLanguage } from '../../i18n/LanguageContext';
 import { solvePhysics, askTutor } from '../../utils/api';
 import { logger } from '../../utils/logger';
+import { CHAPTERS, PRESET_CURRICULUM, ChapterId } from '../../utils/curriculum';
+import { useRecentTools } from '../../context/RecentToolsContext';
+import { findToolByTabAndSubtopic } from '../../types/recentTools';
 import { 
   Sparkles, 
   Send, 
@@ -15,7 +18,9 @@ import {
   Loader2, 
   MessageSquare, 
   Lightbulb, 
-  Zap
+  Zap,
+  Ruler,
+  ChevronRight
 } from 'lucide-react';
 
 interface AiProblemSolverProps {
@@ -25,6 +30,9 @@ interface AiProblemSolverProps {
 
 export const AiProblemSolver: React.FC<AiProblemSolverProps> = ({ gravity }) => {
   const { t, language, isBangla } = useLanguage();
+  const { triggerNavigate } = useRecentTools();
+  const inputCardRef = useRef<HTMLDivElement>(null);
+  const [chapterFilter, setChapterFilter] = useState<ChapterId | 'all'>('all');
   const [problemText, setProblemText] = useState(
     'A 1200 kg car moving at 20 m/s hits the brakes and skids to a stop over a distance of 40 meters. Assuming constant deceleration, find the friction force exerted by the road on the tires, the coefficient of kinetic friction, and the time required to stop completely.'
   );
@@ -114,67 +122,34 @@ export const AiProblemSolver: React.FC<AiProblemSolverProps> = ({ gravity }) => 
   const handleLoadPreset = (preset: PresetProblem) => {
     const text = isBangla && preset.problemTextBn ? preset.problemTextBn : preset.problemText;
     setProblemText(text);
+    const reduce = typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    inputCardRef.current?.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
     handleSolve(text);
   };
 
+  const openUnitConverter = () => {
+    const tool = findToolByTabAndSubtopic('unit_converter', 'speed');
+    if (tool) triggerNavigate(tool);
+  };
+
+  const visiblePresets = PRESET_PROBLEMS.filter(
+    (p) => chapterFilter === 'all' || PRESET_CURRICULUM[p.id]?.chapter === chapterFilter,
+  );
+
   return (
     <div className="space-y-6">
-      {/* Preset Problem Library */}
-      <div className="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 sm:p-5 space-y-3">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-slate-400">
-            <BookOpen className="w-4 h-4 text-cyan-400" />
-            <span>{t.curriculumExamplesTitle}</span>
-          </div>
-          <span className="text-[11px] text-slate-500 hidden sm:inline">
-            {t.curriculumExamplesSubtitle}
-          </span>
-        </div>
-
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
-          {PRESET_PROBLEMS.slice(0, 4).map((p) => {
-            const title = isBangla && p.titleBn ? p.titleBn : p.title;
-            const subtopic = isBangla && p.subtopicBn ? p.subtopicBn : p.subtopic;
-            const text = isBangla && p.problemTextBn ? p.problemTextBn : p.problemText;
-
-            return (
-              <button
-                key={p.id}
-                onClick={() => handleLoadPreset(p)}
-                className="p-3 rounded-xl bg-slate-950/70 hover:bg-slate-800/80 border border-slate-800 hover:border-cyan-500/40 text-left transition group flex flex-col justify-between space-y-2 cursor-pointer"
-              >
-                <div>
-                  <div className="flex items-center justify-between gap-1 mb-1">
-                    <span className="text-[10px] uppercase font-bold text-cyan-400 font-mono truncate">
-                      {subtopic}
-                    </span>
-                    <span className="text-[9px] bg-slate-800 px-1.5 py-0.5 rounded text-slate-400 shrink-0">
-                      {p.difficulty}
-                    </span>
-                  </div>
-                  <h4 className="text-xs font-semibold text-white group-hover:text-cyan-300 transition">
-                    {title}
-                  </h4>
-                </div>
-                <p className="text-[11px] text-slate-400 line-clamp-2 leading-tight">
-                  {text}
-                </p>
-              </button>
-            );
-          })}
-        </div>
-      </div>
-
       {/* Input Problem Card */}
-      <div className="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-6 space-y-4">
-        <div className="flex items-center justify-between border-b border-slate-800 pb-3">
-          <div className="flex items-center gap-2">
-            <Sparkles className="w-5 h-5 text-cyan-400" />
-            <h3 className="text-base sm:text-lg font-bold text-white">
+      <div ref={inputCardRef} className="ps-glass ps-in rounded-2xl p-4 sm:p-6 space-y-4 scroll-mt-32">
+        <div className="flex items-start justify-between gap-3 border-b border-slate-800 pb-3">
+          <div className="flex items-start gap-2.5 min-w-0">
+            <span className="w-8 h-8 rounded-lg ps-brand-grad flex items-center justify-center shrink-0">
+              <Sparkles className="w-4 h-4 text-slate-950" aria-hidden="true" />
+            </span>
+            <h1 className="text-base sm:text-lg font-bold text-white leading-snug">
               {t.aiSolverTitle}
-            </h3>
+            </h1>
           </div>
-          <div className="text-xs text-cyan-400 font-mono bg-cyan-950/40 px-2.5 py-1 rounded-lg border border-cyan-800/40">
+          <div className="shrink-0 text-xs text-cyan-400 font-mono bg-cyan-950/40 px-2.5 py-1 rounded-lg border border-cyan-800/40 whitespace-nowrap">
             g = {gravity} m/s²
           </div>
         </div>
@@ -203,15 +178,16 @@ export const AiProblemSolver: React.FC<AiProblemSolverProps> = ({ gravity }) => 
         )}
 
         <div className="space-y-2">
-          <label className="block text-xs font-semibold text-slate-300">
+          <label htmlFor="ps-problem" className="block text-xs font-semibold text-slate-300">
             {t.inputProblemLabel}
           </label>
           <textarea
+            id="ps-problem"
             rows={4}
             value={problemText}
             onChange={(e) => setProblemText(e.target.value)}
             placeholder={t.inputProblemPlaceholder}
-            className="w-full bg-slate-950 border border-slate-800 rounded-xl p-3.5 text-sm text-white placeholder-slate-500 focus:border-cyan-500 focus:outline-none transition leading-relaxed resize-y font-sans"
+            className="w-full bg-slate-950 border border-slate-800 rounded-xl p-3.5 text-sm text-white placeholder-slate-500 focus:border-cyan-400 focus:outline-none focus:ring-2 focus:ring-violet-500/40 transition leading-relaxed resize-y font-sans"
           />
         </div>
 
@@ -224,7 +200,7 @@ export const AiProblemSolver: React.FC<AiProblemSolverProps> = ({ gravity }) => 
           <button
             onClick={() => handleSolve()}
             disabled={isLoading}
-            className="px-6 py-2.5 bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-slate-950 font-bold text-sm rounded-xl transition shadow-lg shadow-cyan-500/25 flex items-center gap-2 disabled:opacity-50 cursor-pointer"
+            className="ps-btn-brand ps-focus w-full sm:w-auto justify-center px-6 py-2.5 font-bold text-sm rounded-xl flex items-center gap-2 disabled:opacity-50 cursor-pointer"
           >
             {isLoading ? (
               <>
@@ -287,7 +263,7 @@ export const AiProblemSolver: React.FC<AiProblemSolverProps> = ({ gravity }) => 
 
       {/* Follow-up AI Tutor Chat Threads */}
       {tutorChat.length > 0 && (
-        <div className="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-6 space-y-4">
+        <div className="ps-glass rounded-2xl p-4 sm:p-6 space-y-4">
           <div className="flex items-center gap-2 border-b border-slate-800 pb-3">
             <MessageSquare className="w-5 h-5 text-cyan-400" />
             <h3 className="text-base font-bold text-white">
@@ -353,6 +329,77 @@ export const AiProblemSolver: React.FC<AiProblemSolverProps> = ({ gravity }) => 
           </div>
         </div>
       )}
+      {/* SSC / HSC chapter examples (below the input; fill the box + solve on tap) */}
+      <section aria-labelledby="ps-examples-title" className="ps-glass ps-in rounded-2xl p-4 sm:p-5 space-y-3">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h2 id="ps-examples-title" className="flex items-center gap-2 text-sm font-bold text-white">
+            <BookOpen className="w-4 h-4 text-cyan-400" aria-hidden="true" />
+            <span>{t.curriculumExamplesTitle}</span>
+          </h2>
+          <span className="text-[11px] text-slate-400">{t.curriculumExamplesSubtitle}</span>
+        </div>
+
+        {/* Chapter filter chips */}
+        <div role="group" aria-label={isBangla ? 'অধ্যায় বাছাই' : 'Filter by chapter'} className="flex flex-wrap gap-1.5">
+          {[{ id: 'all' as const, bn: 'সব অধ্যায়', en: 'All chapters' }, ...CHAPTERS].map((c) => {
+            const active = chapterFilter === c.id;
+            return (
+              <button
+                key={c.id}
+                type="button"
+                onClick={() => setChapterFilter(c.id)}
+                aria-pressed={active}
+                className={`ps-focus px-3 py-1.5 rounded-full text-xs font-semibold border transition cursor-pointer ${
+                  active ? 'ps-ring-brand text-cyan-300' : 'bg-slate-950/50 border-slate-800 text-slate-400 hover:text-white'
+                }`}
+              >
+                {isBangla ? c.bn : c.en}
+              </button>
+            );
+          })}
+          <button
+            type="button"
+            onClick={openUnitConverter}
+            className="ps-focus px-3 py-1.5 rounded-full text-xs font-semibold border bg-slate-950/50 border-slate-800 text-slate-400 hover:text-white transition cursor-pointer flex items-center gap-1"
+            title={isBangla ? 'একক রূপান্তর টুল খুলুন' : 'Open the unit converter'}
+          >
+            <Ruler className="w-3.5 h-3.5" aria-hidden="true" />
+            <span>{isBangla ? 'ভৌত রাশি ও পরিমাপ → একক রূপান্তর' : 'Physical quantities → Unit converter'}</span>
+          </button>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2">
+          {visiblePresets.map((p, i) => {
+            const title = isBangla && p.titleBn ? p.titleBn : p.title;
+            const meta = PRESET_CURRICULUM[p.id];
+            const chapter = CHAPTERS.find((c) => c.id === meta?.chapter);
+            return (
+              <button
+                key={p.id}
+                type="button"
+                onClick={() => handleLoadPreset(p)}
+                style={{ animationDelay: `${Math.min(i, 8) * 40}ms` }}
+                className="ps-in ps-focus group p-3 rounded-xl bg-slate-950/50 hover:bg-slate-800/80 border border-slate-800 hover:border-cyan-500/40 text-left transition cursor-pointer flex items-start gap-2.5 min-w-0"
+              >
+                {meta && (
+                  <span className="shrink-0 mt-0.5 text-[10px] font-bold px-1.5 py-0.5 rounded-md ps-brand-grad text-slate-950">
+                    {meta.level}
+                  </span>
+                )}
+                <span className="min-w-0 flex-1">
+                  <span className="block text-[10px] text-cyan-400 font-semibold truncate">
+                    {chapter ? (isBangla ? chapter.bn : chapter.en) : (isBangla && p.subtopicBn ? p.subtopicBn : p.subtopic)}
+                  </span>
+                  <span className="block text-xs sm:text-sm font-semibold text-white group-hover:text-cyan-300 transition leading-snug">
+                    {title}
+                  </span>
+                </span>
+                <ChevronRight className="w-4 h-4 text-slate-500 group-hover:text-cyan-400 shrink-0 mt-1" aria-hidden="true" />
+              </button>
+            );
+          })}
+        </div>
+      </section>
     </div>
   );
 };

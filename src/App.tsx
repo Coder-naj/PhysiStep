@@ -12,7 +12,7 @@ import { ThemeProvider, useTheme } from './theme/ThemeContext';
 import { ThemeToggle } from './components/theme/ThemeToggle';
 import { AndroidModal } from './components/android/AndroidModal';
 import { RecentToolsProvider, useRecentTools } from './context/RecentToolsContext';
-import { RecentlyUsedHeaderDropdown } from './components/navigation/RecentlyUsedHeaderDropdown';
+import { SettingsMenu } from './components/navigation/SettingsMenu';
 import { RecentlyUsedSidebar } from './components/navigation/RecentlyUsedSidebar';
 import { RecentlyUsedRibbon } from './components/navigation/RecentlyUsedRibbon';
 import { TabType, findToolByTabAndSubtopic } from './types/recentTools';
@@ -28,8 +28,8 @@ import {
   GraduationCap,
   Languages,
   BrainCircuit,
-  Smartphone,
-  History
+  Sun,
+  Moon
 } from 'lucide-react';
 
 const VALID_TABS: TabType[] = ['ai_solver', 'motion', 'force', 'energy', 'quiz', 'unit_converter', 'cheatsheet'];
@@ -56,7 +56,8 @@ function AppContent() {
   const [gravity, setGravity] = useState<GravityConstant>(9.8);
   const [showAndroidModal, setShowAndroidModal] = useState<boolean>(false);
   const { t, language, setLanguage, isBangla } = useLanguage();
-  const { setNavigationHandler, logToolAccess, toggleSidebar, recentTools } = useRecentTools();
+  const { setNavigationHandler, logToolAccess } = useRecentTools();
+  const { isDark, toggleTheme } = useTheme();
 
   // Register navigation handler so clicks inside Recently Used smoothly activate the target solver & subtopic
   useEffect(() => {
@@ -93,107 +94,79 @@ function AppContent() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-100 flex flex-col font-sans selection:bg-cyan-500/30 selection:text-cyan-200">
+    <div className="ps-aurora min-h-screen text-slate-100 flex flex-col font-sans selection:bg-cyan-500/30 selection:text-cyan-200">
       {/* Top Header */}
-      <header className="sticky top-0 z-50 bg-slate-950/85 backdrop-blur-md border-b border-slate-800/80">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3 sm:gap-4">
+      <header className="sticky top-0 z-50 bg-slate-950/75 backdrop-blur-xl border-b border-slate-800/80">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-2 sm:gap-4">
           {/* Brand Logo */}
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-cyan-600 via-cyan-500 to-blue-500 flex items-center justify-center shadow-lg shadow-cyan-500/25 border border-cyan-400/30 shrink-0">
+          <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
+            <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl ps-brand-grad flex items-center justify-center shadow-lg shadow-violet-500/25 shrink-0">
               <Atom className="w-6 h-6 text-slate-950 stroke-[2.2]" />
             </div>
-            <div>
+            <div className="min-w-0">
               <div className="flex items-center gap-2">
                 <span className="font-extrabold text-lg sm:text-xl tracking-tight text-white">
-                  Physi<span className="text-cyan-400">Step</span>
+                  Physi<span className="ps-brand-text">Step</span>
                 </span>
-                <span className="text-[10px] bg-cyan-950/80 text-cyan-300 border border-cyan-800/60 px-1.5 py-0.5 rounded-full font-mono font-semibold">
-                  {isBangla ? 'পদার্থবিজ্ঞান' : 'HS Physics'}
+                <span className="hidden sm:inline text-[10px] bg-cyan-950/80 text-cyan-300 border border-cyan-800/60 px-1.5 py-0.5 rounded-full font-mono font-semibold">
+                  {isBangla ? 'SSC · HSC' : 'SSC · HSC Physics'}
                 </span>
               </div>
-              <p className="text-[11px] text-slate-400 hidden md:block">
+              <p className="text-[11px] text-slate-400 hidden md:block truncate">
                 {t.appSubtitle}
               </p>
             </div>
           </div>
 
-          {/* Right Header Controls: Recently Used, Theme Switcher, Language & Gravity */}
-          <div className="flex items-center gap-1.5 sm:gap-2">
-            {/* Recently Used Header Dropdown (Last 20 Accessed Tools) */}
-            <RecentlyUsedHeaderDropdown />
-
-            {/* Quick Sidebar Drawer Toggle Button */}
+          {/* Right Header Controls: language + theme stay visible; the rest lives in Settings */}
+          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+            {/* Theme: full toggle on tablet/desktop, single icon button on phones */}
+            <ThemeToggle className="hidden sm:flex" />
             <button
-              onClick={toggleSidebar}
-              className="p-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-slate-300 hover:text-cyan-400 border border-slate-800 transition cursor-pointer hidden lg:flex items-center gap-1 text-xs font-semibold"
-              title={isBangla ? 'সর্বশেষ ২০টি টুল সাইডবারে খুলুন' : 'Open Recently Used Solvers Sidebar'}
+              type="button"
+              onClick={toggleTheme}
+              aria-label={isDark ? t.themeLight : t.themeDark}
+              title={isDark ? t.themeLight : t.themeDark}
+              className="ps-focus sm:hidden w-9 h-9 flex items-center justify-center rounded-xl bg-slate-900 border border-slate-800 text-slate-300 hover:text-white cursor-pointer"
             >
-              <History className="w-3.5 h-3.5 text-cyan-400" />
-              <span>{isBangla ? 'সাইডবার' : 'Sidebar'}</span>
+              {isDark ? <Sun className="w-4 h-4 text-amber-300" /> : <Moon className="w-4 h-4 text-indigo-700" />}
             </button>
 
-            {/* Theme Toggle (Dark & High-Contrast Light) */}
-            <ThemeToggle />
-
             {/* Language Toggle (Bangla & English) */}
-            <div className="flex items-center bg-slate-900 border border-slate-800 rounded-xl p-1 text-xs shadow-inner">
-              <div className="flex items-center gap-1 px-1.5 text-slate-400 hidden sm:flex">
-                <Languages className="w-3.5 h-3.5 text-cyan-400" />
-              </div>
+            <div role="group" aria-label="Language / ভাষা" className="flex items-center bg-slate-900 border border-slate-800 rounded-xl p-1 text-xs">
+              <Languages className="w-3.5 h-3.5 text-cyan-400 mx-1.5 hidden md:block" aria-hidden="true" />
               <button
+                type="button"
+                onClick={() => setLanguage('bn')}
+                aria-pressed={language === 'bn'}
+                lang="bn"
+                className={`ps-focus px-2 sm:px-2.5 py-1 rounded-lg text-xs font-bold transition cursor-pointer ${
+                  language === 'bn' ? 'ps-brand-grad text-slate-950 shadow-sm' : 'text-slate-400 hover:text-white'
+                }`}
+                title="বাংলায় পরিবর্তন করুন"
+              >
+                বাংলা
+              </button>
+              <button
+                type="button"
                 onClick={() => setLanguage('en')}
-                className={`px-2.5 py-1 rounded-lg text-xs font-bold transition cursor-pointer ${
-                  language === 'en'
-                    ? 'bg-cyan-500 text-slate-950 shadow-sm'
-                    : 'text-slate-400 hover:text-white'
+                aria-pressed={language === 'en'}
+                lang="en"
+                className={`ps-focus px-2 sm:px-2.5 py-1 rounded-lg text-xs font-bold transition cursor-pointer ${
+                  language === 'en' ? 'ps-brand-grad text-slate-950 shadow-sm' : 'text-slate-400 hover:text-white'
                 }`}
                 title="Switch to English"
               >
                 EN
               </button>
-              <button
-                onClick={() => setLanguage('bn')}
-                className={`px-2.5 py-1 rounded-lg text-xs font-bold transition cursor-pointer ${
-                  language === 'bn'
-                    ? 'bg-cyan-500 text-slate-950 shadow-sm'
-                    : 'text-slate-400 hover:text-white'
-                }`}
-                title="বাংলায় পরিবর্তন করুন"
-              >
-                বাংলা
-              </button>
             </div>
 
-            {/* Gravity Selector Quick Pill */}
-            <div className="flex items-center bg-slate-900 border border-slate-800 rounded-xl p-1 text-xs">
-              <span className="text-slate-400 px-1.5 font-mono font-medium hidden sm:inline">
-                {t.gravityLabel}:
-              </span>
-              {[9.8, 9.81, 10].map((val) => (
-                <button
-                  key={val}
-                  onClick={() => setGravity(val as GravityConstant)}
-                  className={`px-2 py-1 rounded-lg font-mono text-xs transition cursor-pointer ${
-                    gravity === val
-                      ? 'bg-cyan-500 text-slate-950 font-bold shadow-sm'
-                      : 'text-slate-400 hover:text-white'
-                  }`}
-                  title={`Set acceleration of gravity to ${val} m/s²`}
-                >
-                  {val}
-                </button>
-              ))}
-            </div>
-
-            {/* Android Version & Install Button */}
-            <button
-              onClick={() => setShowAndroidModal(true)}
-              className="flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 text-xs font-bold transition shadow-sm cursor-pointer"
-              title={isBangla ? 'অ্যান্ড্রয়েড সংস্করণ ও ইনস্টলেশন' : 'Android App & APK Options'}
-            >
-              <Smartphone className="w-3.5 h-3.5 text-emerald-400" />
-              <span className="hidden sm:inline">{isBangla ? 'অ্যান্ড্রয়েড' : 'Android'}</span>
-            </button>
+            {/* Settings: g value, recently used, Android install */}
+            <SettingsMenu
+              gravity={gravity}
+              onGravityChange={setGravity}
+              onOpenAndroid={() => setShowAndroidModal(true)}
+            />
           </div>
         </div>
 
@@ -214,9 +187,10 @@ function AppContent() {
               <button
                 key={tab.id}
                 onClick={() => handleTabChange(tab.id as TabType)}
-                className={`flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition border cursor-pointer ${
+                aria-current={isActive ? 'page' : undefined}
+                className={`ps-focus flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition border cursor-pointer ${
                   isActive
-                    ? 'bg-slate-900 text-cyan-400 border-cyan-500/40 shadow-sm'
+                    ? 'ps-ring-brand text-cyan-300 shadow-md shadow-violet-500/10'
                     : 'text-slate-400 border-transparent hover:text-white hover:bg-slate-900/50'
                 }`}
               >
@@ -311,9 +285,9 @@ function AppContent() {
       <RecentlyUsedSidebar />
 
       {/* Mobile / Android Bottom Navigation Bar */}
-      <nav className="fixed bottom-0 left-0 right-0 z-40 bg-slate-950/95 border-t border-slate-800 backdrop-blur-xl flex md:hidden items-center justify-around px-2 py-2 safe-area-pb">
+      <nav className="fixed bottom-0 left-0 right-0 z-40 bg-slate-950/95 border-t border-slate-800 backdrop-blur-xl flex md:hidden items-center justify-around gap-0.5 px-1 py-2 safe-area-pb">
         {[
-          { id: 'ai_solver', label: isBangla ? 'এআই' : 'AI Solver', icon: Sparkles },
+          { id: 'ai_solver', label: isBangla ? 'সমাধান' : 'Solver', icon: Sparkles },
           { id: 'motion', label: isBangla ? 'গতি' : 'Motion', icon: Activity },
           { id: 'force', label: isBangla ? 'বল' : 'Force', icon: Sliders },
           { id: 'energy', label: isBangla ? 'শক্তি' : 'Energy', icon: Zap },
@@ -326,7 +300,8 @@ function AppContent() {
             <button
               key={tab.id}
               onClick={() => handleTabChange(tab.id as TabType)}
-              className={`flex flex-col items-center justify-center py-1 px-2 rounded-xl transition min-w-[50px] min-h-[44px] cursor-pointer ${
+              aria-current={isActive ? 'page' : undefined}
+              className={`ps-focus flex flex-col items-center justify-center py-1 px-1 rounded-xl transition min-w-0 flex-1 min-h-[44px] cursor-pointer ${
                 isActive ? 'text-cyan-400 font-bold' : 'text-slate-500 hover:text-slate-300'
               }`}
             >
@@ -341,27 +316,25 @@ function AppContent() {
       <AndroidModal isOpen={showAndroidModal} onClose={() => setShowAndroidModal(false)} />
 
       {/* Footer */}
-      <footer className="border-t border-slate-800/80 bg-slate-950 py-6 pb-24 md:pb-6 mt-12 text-slate-500 text-xs">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4">
-          <div className="flex items-center gap-2">
-            <GraduationCap className="w-4 h-4 text-cyan-400" />
-            <span className="text-slate-400 font-medium">PhysiStep High School Physics Suite</span>
-            <span>•</span>
-            <span>{isBangla ? 'এইচএসসি, এসএসসি ও এপি ফিজিক্সের জন্য বিশেষায়িত' : 'Covering AP Physics 1, GCSE & High School Curricula'}</span>
+      <footer className="border-t border-slate-800/80 bg-slate-950/60 py-6 pb-24 md:pb-6 mt-12 text-slate-500 text-xs">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col lg:flex-row items-center justify-between gap-3 text-center lg:text-left">
+          <div className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1">
+            <GraduationCap className="w-4 h-4 text-cyan-400" aria-hidden="true" />
+            <span className="text-slate-400 font-medium">PhysiStep</span>
+            <span aria-hidden="true">•</span>
+            <span>{isBangla ? 'SSC ও HSC পদার্থবিজ্ঞানের জন্য' : 'Built for SSC & HSC Physics'}</span>
           </div>
 
-          <div className="flex items-center gap-4 text-[11px]">
-            <span>{isBangla ? 'গতিবিদ্যা (SUVAT)' : 'Kinematics (SUVAT)'}</span>
-            <span>•</span>
-            <span>{isBangla ? 'গতিসূত্র (F=ma)' : 'Dynamics (F=ma)'}</span>
-            <span>•</span>
-            <span>{isBangla ? 'কাজ ও শক্তি (Ek + Ep)' : 'Work & Energy (Ek + Ep)'}</span>
-            <span>•</span>
+          <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-[11px]">
+            <span>{isBangla ? 'গতিবিদ্যা' : 'Kinematics'}</span>
+            <span aria-hidden="true">•</span>
+            <span>{isBangla ? 'বল (F=ma)' : 'Dynamics (F=ma)'}</span>
+            <span aria-hidden="true">•</span>
+            <span>{isBangla ? 'কাজ ও শক্তি' : 'Work & Energy'}</span>
+            <span aria-hidden="true">•</span>
             <span>{isBangla ? 'একক রূপান্তর' : 'Unit Converter'}</span>
-            <span>•</span>
-            <span>KaTeX</span>
-            <span>•</span>
-            <button type="button" onClick={downloadLogFile} className="underline hover:text-slate-300 cursor-pointer">
+            <span aria-hidden="true">•</span>
+            <button type="button" onClick={downloadLogFile} className="ps-focus underline hover:text-slate-300 cursor-pointer">
               {isBangla ? 'লগ ডাউনলোড' : 'Download log'}
             </button>
           </div>

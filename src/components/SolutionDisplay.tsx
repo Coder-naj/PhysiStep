@@ -77,7 +77,7 @@ export const SolutionDisplay: React.FC<SolutionDisplayProps> = ({ solution, onAs
   };
 
   return (
-    <div id="solution-display-card" className="w-full bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-6 shadow-xl space-y-6 text-slate-200">
+    <div id="solution-display-card" className="w-full ps-glass rounded-2xl p-4 sm:p-6 shadow-xl space-y-6 text-slate-200">
       {/* Header Bar */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-800 pb-5">
         <div>
@@ -218,41 +218,40 @@ export const SolutionDisplay: React.FC<SolutionDisplayProps> = ({ solution, onAs
         </div>
 
         <div className="space-y-3.5">
-          {solution.steps.map((step) => {
+          {solution.steps.map((step, idx) => {
             const isCollapsed = expandedSteps[step.stepNumber] === false;
             return (
               <div
-                key={step.stepNumber}
-                className="bg-slate-950/70 border border-slate-800/90 hover:border-slate-700/80 rounded-xl overflow-hidden transition"
+                key={`${solution.problemSummary}-${step.stepNumber}`}
+                style={{ animationDelay: `${Math.min(idx, 10) * 120}ms` }}
+                className="ps-in ps-glass relative rounded-xl overflow-hidden transition"
               >
+                <span aria-hidden="true" className="absolute left-0 top-0 bottom-0 w-1 ps-brand-grad" />
                 {/* Step Header */}
-                <div
+                <button
+                  type="button"
                   onClick={() => toggleStep(step.stepNumber)}
-                  className="flex items-center justify-between p-3.5 sm:p-4 bg-slate-900/50 cursor-pointer select-none border-b border-slate-800/40"
+                  aria-expanded={!isCollapsed}
+                  className="ps-focus w-full text-left flex items-center justify-between p-3.5 sm:p-4 pl-4 sm:pl-5 bg-slate-900/40 cursor-pointer select-none border-b border-slate-800/40"
                 >
-                  <div className="flex items-center gap-3">
-                    <div className="flex items-center justify-center w-7 h-7 rounded-lg bg-cyan-500 text-slate-950 font-bold text-xs shadow-md shadow-cyan-500/20">
+                  <div className="flex items-center gap-3 min-w-0">
+                    <div className="flex items-center justify-center w-7 h-7 rounded-lg ps-brand-grad text-slate-950 font-bold text-xs shadow-md shadow-violet-500/20 shrink-0">
                       {formatNumberLocalized(step.stepNumber)}
                     </div>
                     <div>
-                      <h4 className="text-sm font-semibold text-white">
+                      <span className="block text-sm font-semibold text-white">
                         {step.title}
-                      </h4>
+                      </span>
                     </div>
                   </div>
-                  <div className="flex items-center gap-2">
-                    <button
-                      type="button"
-                      className="text-slate-400 hover:text-slate-200 p-1"
-                    >
-                      {isCollapsed ? <ChevronDown className="w-4 h-4" /> : <ChevronUp className="w-4 h-4" />}
-                    </button>
-                  </div>
-                </div>
+                  <span className="text-slate-400 p-1 shrink-0" aria-hidden="true">
+                    {isCollapsed ? <ChevronDown className="w-4 h-4" /> : <ChevronUp className="w-4 h-4" />}
+                  </span>
+                </button>
 
                 {/* Step Content */}
                 {!isCollapsed && (
-                  <div className="p-4 space-y-3.5 text-sm">
+                  <div className="p-4 pl-5 space-y-3.5 text-sm min-w-0 overflow-x-auto">
                     {/* Explanation */}
                     <p className="text-slate-300 leading-relaxed text-xs sm:text-sm">
                       {step.explanation}

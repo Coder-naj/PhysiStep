@@ -207,8 +207,8 @@ export const TRANSLATIONS: Record<Language, Translations> = {
 
     aiSolverTitle: 'AI High School Physics Problem Solver & Tutor',
     aiSolverSubtitle: 'Ask any word problem from high school physics curricula. Solved step-by-step with LaTeX derivations and physical intuition checks.',
-    curriculumExamplesTitle: 'High School Curriculum Examples (AP Physics / GCSE / Standard)',
-    curriculumExamplesSubtitle: 'Click any question to solve instantly',
+    curriculumExamplesTitle: 'SSC / HSC Chapter Examples',
+    curriculumExamplesSubtitle: 'Tap a question: it fills the box and solves step by step',
     inputProblemLabel: 'Type or paste any Physics word problem (Motion, Force, Work, Power & Energy):',
     inputProblemPlaceholder: 'e.g. A 1200 kg car moving at 20 m/s hits the brakes and skids to a stop over 40 m. Find the friction force and stopping time...',
     allUnitsSupportedNote: 'Understands any unit (km/h, mph, grams, kW, hp, degrees, etc.)',
@@ -378,8 +378,8 @@ export const TRANSLATIONS: Record<Language, Translations> = {
 
     aiSolverTitle: 'এআই পদার্থবিজ্ঞান গাণিতিক সমাধানকারী ও টিউটর',
     aiSolverSubtitle: 'উচ্চ মাধ্যমিক ও মাধ্যমিক পদার্থবিজ্ঞানের যে কোনো গাণিতিক সমস্যা বাংলায় বা ইংরেজিতে লিখুন। ধাপে ধাপে সমীকরণ প্রতিপাদন, একক রূপান্তর ও বাস্তব ব্যাখ্যাসহ সমাধান পান।',
-    curriculumExamplesTitle: 'পাঠ্যক্রমের নমুনা গাণিতিক সমস্যা (AP / GCSE / জাতীয় পাঠ্যক্রম)',
-    curriculumExamplesSubtitle: 'তাৎক্ষণিক সমাধানের জন্য যেকোনো প্রশ্নে ক্লিক করুন',
+    curriculumExamplesTitle: 'SSC / HSC অধ্যায়ভিত্তিক উদাহরণ',
+    curriculumExamplesSubtitle: 'প্রশ্নে চাপ দিলে বাক্সে বসবে আর ধাপে ধাপে সমাধান হবে',
     inputProblemLabel: 'পদার্থবিজ্ঞানের যেকোনো গাণিতিক সমস্যা লিখুন বা পেস্ট করুন (গতি, বল, কাজ, ক্ষমতা ও শক্তি):',
     inputProblemPlaceholder: 'উদাহরণ: একটি ১২০০ কেজি ভরের গাড়ি ২০ মি/সে বেগে চলার সময় ব্রেক চেপে ৪০ মিটার দূরত্বে গিয়ে থেমে যায়। রাস্তার ঘর্ষণ বল, ঘর্ষণ গুণাঙ্ক এবং থামতে কত সময় লাগবে নির্ণয় করো...',
     allUnitsSupportedNote: 'যেকোনো একক (km/h, mph, গ্রাম, kW, অশ্বক্ষমতা, ডিগ্রি ইত্যাদি) সমর্থন করে',
